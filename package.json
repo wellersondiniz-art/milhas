@@ -53,5 +53,8 @@
     "@capacitor/android": "8.6.2",
     "@capacitor/ios": "8.6.2",
     "@capacitor/core": "8.6.2"
+  },
+  "overrides": {
+    "tar": "8.1.6"
   }
 }
