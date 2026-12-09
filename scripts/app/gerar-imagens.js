@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gera os ícones e as telas de abertura do app (Android e iOS) a partir dos
-// ícones do site (site/img/icones/*.svg), no estilo Cofrinho.
+// ícones do site (site/img/icones/*.svg), no estilo do site (azul com a moeda).
 //
 // Usa o Chromium do Playwright (já é ferramenta de teste do projeto) para
 // desenhar o SVG num <canvas> e grava o PNG com scripts/app/png.js.
@@ -17,7 +17,7 @@ const RAIZ = new URL('../../', import.meta.url);
 const RES = 'app/android/app/src/main/res';
 const IOS = 'app/ios/App/App/Assets.xcassets';
 
-export const CORES = { fundo: '#fbf6ec', verde: '#1f6b3a' };
+export const CORES = { fundo: '#edf0f5', azul: '#1f56ff' };
 
 // Densidades do Android: ícone de 48 dp e camada da frente de 108 dp.
 const DENSIDADES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
@@ -45,7 +45,7 @@ export function listaDeImagens() {
   return lista;
 }
 
-/** A moeda sem o quadrado verde: camada da frente do ícone adaptável do Android. */
+/** A moeda sem o quadrado azul: camada da frente do ícone adaptável do Android. */
 export function svgDaFrente(svgMascaravel) {
   const semFundo = svgMascaravel.replace(/<rect[^>]*\/>\s*/, '');
   if (semFundo === svgMascaravel) throw new Error('o ícone mascarável mudou: não achei o <rect> do fundo');
