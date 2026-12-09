@@ -114,7 +114,7 @@ test('o perfil nunca entra no cache do service worker', async ({ page }) => {
   expect(guardados.length).toBeGreaterThan(0);
   for (const { url, corpo } of guardados) {
     // Só arquivos do site e dados públicos; nenhum endereço com "perfil" além do código da tela.
-    expect(url).toMatch(/\/(|[a-z0-9/._-]+\.(js|css|html|png|svg|webmanifest|json)|(loja\/[a-z0-9-]+|ofertas)\/)$/);
+    expect(url).toMatch(/\/(|[a-z0-9/._-]+\.(js|css|html|png|svg|webmanifest|json|woff2)|(loja\/[a-z0-9-]+|ofertas)\/)$/);
     expect(url).not.toMatch(/[?#].*perfil/i);
     expect(corpo.includes(perfil), url).toBe(false);
   }

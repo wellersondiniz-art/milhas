@@ -7,11 +7,15 @@ main {
 
 [hidden] { display: none !important; }
 
-/* Topo ------------------------------------------------------------------- */
+/* Topo -------------------------------------------------------------------
+ * Barra branca flutuante, de cantos redondos, solta da borda da tela. No
+ * computador ela gruda no alto ao rolar (fundo meio transparente com
+ * desfoque). A página atual fica numa pílula azul cheia.
+ */
 
 .topo {
-  background: var(--cor-faixa);
-  color: var(--cor-sobre-faixa);
+  padding: var(--espaco-2) var(--espaco-2) 0;
+  color: var(--cor-texto);
 }
 
 .topo__linha {
@@ -20,6 +24,11 @@ main {
   align-items: center;
   justify-content: space-between;
   column-gap: var(--espaco-4);
+  padding-block: var(--espaco-1) 0;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-1);
 }
 
 .topo__marca {
@@ -32,41 +41,52 @@ main {
   text-decoration: none;
   font-weight: var(--peso-extra);
   font-size: var(--texto-lg);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
 }
 
-/* A moeda do cofrinho: amarelo-manga com brilho e borda cunhada. */
+/* Marca: quadradinho azul com a moeda do cofrinho e um halo que pulsa
+   devagar, como um sinal de "ao vivo". */
 .topo__marca::before {
   content: "";
   flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6d8 0 18%, #ffd25e 19% 58%, #f0b43a 59% 100%);
-  box-shadow: inset 0 0 0 2px #c98f12, 0 2px 0 rgb(0 0 0 / 0.18);
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 22%, transparent 23%),
+    linear-gradient(135deg, var(--cor-faixa) 0%, var(--cor-faixa-2) 100%);
+  box-shadow: 0 6px 14px -6px rgb(31 86 255 / 0.8);
+  animation: marca-batida 2.8s var(--curva-suave) infinite;
+}
+
+@keyframes marca-batida {
+  0%, 46%, 100% { transform: scale(1); }
+  8% { transform: scale(1.14); }
+  16% { transform: scale(0.97); }
+  24% { transform: scale(1.08); }
 }
 
 .topo__marca:hover { color: inherit; }
 
 .topo__marca:focus-visible,
 .topo__link:focus-visible {
-  outline: 3px solid var(--cor-foco-topo);
+  outline: 3px solid var(--cor-foco);
   outline-offset: 2px;
-  border-radius: var(--raio-sm);
+  border-radius: var(--raio-pilula);
 }
 
-/* Celular: o menu é uma fileira de pílulas que rola para o lado, encostada
-   nas bordas da tela (o corte do último item mostra que tem mais). */
+/* Celular: o menu é uma fileira de pílulas que rola para o lado, dentro da
+   barra (o corte do último item mostra que tem mais). */
 .topo__menu {
   display: flex;
   gap: var(--espaco-1);
   width: calc(100% + 2 * var(--espaco-4));
   margin-inline: calc(-1 * var(--espaco-4));
-  padding: 0 var(--espaco-4) var(--espaco-3);
+  padding: 0 var(--espaco-3) var(--espaco-3);
   overflow-x: auto;
   scrollbar-width: none;
-  scroll-padding-inline: var(--espaco-4);
+  scroll-padding-inline: var(--espaco-3);
 }
 
 .topo__menu::-webkit-scrollbar { display: none; }
@@ -74,11 +94,15 @@ main {
 /* Celular: "Meu perfil" sobe para o lado da marca, e os outros quatro cabem
    na fileira de baixo a partir de 360 px. */
 @media (max-width: 47.99rem) {
-  .topo__linha { position: relative; }
+  .topo__linha { position: relative; padding-inline: var(--espaco-3); }
+  .topo__menu {
+    width: calc(100% + 2 * var(--espaco-3));
+    margin-inline: calc(-1 * var(--espaco-3));
+  }
   .topo__menu > .topo__link:last-child {
     position: absolute;
-    top: 0.125rem;
-    right: var(--espaco-4);
+    top: var(--espaco-1);
+    right: var(--espaco-2);
   }
 }
 
@@ -87,36 +111,56 @@ main {
   align-items: center;
   flex: none;
   min-height: var(--alvo-minimo);
-  padding-inline: 0.6875rem;
+  padding-inline: 0.75rem;
   border-radius: var(--raio-pilula);
   white-space: nowrap;
-  color: var(--cor-sobre-faixa);
-  background: rgb(255 255 255 / 0.08);
+  color: var(--cor-texto);
+  background: var(--cor-superficie-2);
   font-size: 0.875rem;
   font-weight: var(--peso-forte);
   text-decoration: none;
-  transition: background-color var(--transicao);
+  transition: background-color var(--transicao), color var(--transicao),
+    transform var(--transicao-mola);
 }
 
 .topo__link:hover {
-  color: var(--cor-sobre-faixa);
-  background: rgb(255 255 255 / 0.16);
+  color: var(--cor-primaria);
+  background: var(--cor-primaria-suave);
 }
+
+.topo__link:active { transform: scale(0.96); }
 
 .topo__link[aria-current="page"] {
-  background: var(--cor-faixa-destaque);
-  color: var(--cor-sobre-destaque);
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+  box-shadow: var(--sombra-azul);
 }
-
-.topo__link[aria-current="page"]:focus-visible { outline-color: var(--cor-sobre-faixa); }
 
 @media (forced-colors: active) {
   .topo__link[aria-current="page"] { outline: 2px solid CanvasText; }
 }
 
 @media (min-width: 48rem) {
-  .topo__linha { flex-wrap: nowrap; padding-block: var(--espaco-2); }
-  .topo__link { padding-inline: var(--espaco-4); font-size: var(--texto-sm); }
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: var(--espaco-3) var(--espaco-4) 0;
+  }
+  .topo__linha {
+    flex-wrap: nowrap;
+    max-width: var(--largura-larga);
+    padding: var(--espaco-1) var(--espaco-2) var(--espaco-1) var(--espaco-5);
+    border-radius: var(--raio-pilula);
+    box-shadow: var(--sombra-2);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .topo__linha {
+      background: color-mix(in srgb, var(--cor-superficie) 82%, transparent);
+      backdrop-filter: saturate(1.6) blur(14px);
+    }
+  }
+  .topo__link { padding-inline: var(--espaco-4); font-size: var(--texto-sm); background: transparent; }
   .topo__menu {
     width: auto;
     margin: 0;
@@ -125,21 +169,23 @@ main {
   }
 }
 
-/* Rodapé: faixa de creme mais fundo, encostada nas bordas da tela. */
+/* Rodapé: faixa cinza mais funda, encostada nas bordas da tela. */
 .rodape {
   margin-top: var(--espaco-4);
-  padding-block: var(--espaco-6) var(--espaco-8);
+  padding-block: var(--espaco-8) var(--espaco-10);
   background: var(--cor-fundo-2);
   box-shadow: 0 0 0 100vmax var(--cor-fundo-2);
   clip-path: inset(0 -100vmax -100vmax -100vmax);
 }
 
 .rodape::before {
-  content: "Milhas da Vez";
+  content: "Milhas da Vez.";
   display: block;
   margin-bottom: var(--espaco-2);
+  font-size: var(--texto-xl);
   font-weight: var(--peso-extra);
-  color: var(--cor-primaria);
+  letter-spacing: -0.035em;
+  color: var(--cor-texto);
 }
 
 .rodape__links {
@@ -156,6 +202,7 @@ main {
   display: inline-flex;
   align-items: center;
   min-height: var(--alvo-minimo);
+  font-weight: var(--peso-medio);
 }
 
 .rodape__links a[aria-current="page"] { font-weight: var(--peso-forte); }
@@ -175,11 +222,11 @@ main {
   width: 2rem;
   height: 2rem;
   margin-top: 0.1rem;
-  border-radius: 50%;
+  border-radius: 0.625rem;
   background: var(--cor-destaque);
   color: var(--cor-sobre-destaque);
   font-weight: var(--peso-extra);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  box-shadow: var(--sombra-azul);
 }
 
 .passo__corpo {
@@ -213,9 +260,15 @@ main {
   padding: var(--espaco-1);
   list-style: none;
   background: var(--cor-superficie);
-  border: 2px solid var(--cor-borda-campo);
+  border: 1.5px solid var(--cor-borda-campo);
   border-radius: var(--raio-md);
   box-shadow: var(--sombra-3);
+  animation: lista-abre 180ms var(--curva-suave);
+  transform-origin: top center;
+}
+
+@keyframes lista-abre {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 }
 
 .busca__opcao,
@@ -225,7 +278,7 @@ main {
   border-radius: var(--raio-sm);
 }
 
-.busca__opcao { cursor: pointer; font-weight: var(--peso-medio); }
+.busca__opcao { cursor: pointer; font-weight: var(--peso-medio); transition: background-color var(--transicao); }
 .busca__opcao:hover { background: var(--cor-superficie-2); }
 
 .busca__opcao[aria-selected="true"] {
@@ -572,23 +625,25 @@ html:has(#tela-perfil:not([hidden])) { scroll-padding-bottom: 7rem; }
 .exemplos__titulo { margin: 0 0 var(--espaco-2); font-size: var(--texto-sm); }
 .exemplos__lista { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
 
-/* Fichas pequenas, com a moedinha do cofrinho na frente. */
+/* Fichas em pílula, com um pontinho azul na frente. */
 .exemplos__botao {
   min-height: var(--alvo-minimo);
   padding: var(--espaco-2) var(--espaco-4) var(--espaco-2) var(--espaco-3);
-  border-width: 1.5px;
+  border-width: 1px;
   font-size: var(--texto-sm);
   font-variant-numeric: tabular-nums;
 }
 
+.exemplos__botao:hover { transform: translateY(-2px); box-shadow: var(--sombra-1); }
+
 .exemplos__botao::before {
   content: "";
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
-  background: var(--cor-destaque);
-  box-shadow: inset 0 0 0 2px #e0a92e;
+  background: var(--cor-primaria);
+  box-shadow: 0 0 0 3px var(--cor-primaria-suave);
 }
 
 /* O que a conta supôs ------------------------------------------------------ */
@@ -661,18 +716,31 @@ html:has(#tela-perfil:not([hidden])) { scroll-padding-bottom: 7rem; }
 
 .campo__entrada--curta { max-width: 8rem; }
 
+/* Sobrelinha: rótulo curto em maiúsculas acima de um título de seção. */
+.sobrelinha {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+  color: var(--cor-primaria);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-extra);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* Mais jeitos de ganhar pontos (atalhos da tela inicial) ------------------ */
-.mais-jeitos__titulo { font-size: var(--texto-xl); margin: 0; }
+.mais-jeitos__titulo { font-size: var(--texto-2xl); margin: 0; line-height: 1.1; }
 .mais-jeitos__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-3); }
 
 .mais-jeitos__link {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  column-gap: var(--espaco-3);
+  column-gap: var(--espaco-4);
   min-height: var(--altura-toque);
   height: 100%;
-  padding: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-4) var(--espaco-4);
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-lg);
@@ -692,53 +760,82 @@ html:has(#tela-perfil:not([hidden])) { scroll-padding-bottom: 7rem; }
   border-top: 2px solid var(--cor-primaria);
   border-right: 2px solid var(--cor-primaria);
   transform: rotate(45deg);
-  transition: transform var(--transicao);
+  transition: transform var(--transicao-mola);
 }
 
 .mais-jeitos__link:hover {
   color: var(--cor-texto);
   border-color: var(--cor-primaria);
   box-shadow: var(--sombra-2);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
-.mais-jeitos__link:hover::after { transform: translateX(3px) rotate(45deg); }
+.mais-jeitos__link:hover::after { transform: translateX(4px) rotate(45deg); }
 
 .mais-jeitos__link:focus-visible {
   outline: 3px solid transparent;
   box-shadow: var(--anel-foco);
 }
 
+/* Ícone num quadradinho azul cheio, com brilho. */
 .mais-jeitos__icone {
   grid-row: 1 / span 2;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--raio-md);
-  background: var(--cor-primaria-suave);
-  color: var(--cor-primaria);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(135deg, var(--cor-faixa) 0%, var(--cor-faixa-2) 100%);
+  color: var(--cor-sobre-faixa);
+  box-shadow: var(--sombra-azul);
+  transition: transform var(--transicao-mola);
 }
+
+.mais-jeitos__link:hover .mais-jeitos__icone { transform: rotate(-6deg) scale(1.06); }
 
 .mais-jeitos__icone svg { width: 1.5rem; height: 1.5rem; }
 
-.mais-jeitos__nome { font-weight: var(--peso-extra); color: var(--cor-primaria); }
+.mais-jeitos__nome { font-weight: var(--peso-extra); color: var(--cor-texto); letter-spacing: -0.02em; }
 .mais-jeitos__texto { font-size: var(--texto-sm); color: var(--cor-texto-suave); }
 @media (min-width: 48rem) { .mais-jeitos__lista { grid-template-columns: repeat(2, 1fr); } }
 
 /* Abertura da tela inicial ------------------------------------------------
- * A faixa verde do topo continua por trás do título e o formulário sobe por
- * cima da borda dela. O fundo da faixa é o do próprio bloco (o leitor de
- * contraste enxerga) e uma sombra cheia o estende até as bordas da tela e até
- * o topo; o clip-path corta a sombra embaixo. Sombra não cria rolagem lateral.
+ * Cartão azul em degradê, de cantos bem redondos, com dois brilhos claros ao
+ * fundo. O formulário sobe por cima da borda de baixo dele. O fundo é o do
+ * próprio bloco (o leitor de contraste enxerga a cor).
  */
 .heroi {
   position: relative;
-  padding-bottom: 4.5rem;
-  background: var(--cor-faixa);
+  overflow: hidden;
+  isolation: isolate;
+  padding: var(--espaco-6) var(--espaco-5) 5rem;
+  border-radius: var(--raio-xl);
+  background-color: var(--cor-faixa);
+  background-image:
+    radial-gradient(18rem 14rem at 100% 0%, rgb(255 255 255 / 0.18), transparent 70%),
+    radial-gradient(16rem 12rem at 0% 100%, rgb(0 0 0 / 0.18), transparent 70%),
+    linear-gradient(150deg, var(--cor-faixa) 0%, var(--cor-faixa-2) 100%);
   color: var(--cor-sobre-faixa);
-  box-shadow: 0 0 0 100vmax var(--cor-faixa);
-  clip-path: inset(calc(-1 * var(--main-topo)) -100vmax 0 -100vmax);
+  box-shadow: 0 30px 60px -30px rgb(18 58 209 / 0.7);
+}
+
+/* Anéis finos que giram devagar atrás do cofrinho. */
+.heroi::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -6rem;
+  right: -6rem;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: 0 0 0 2.5rem rgb(255 255 255 / 0.04), 0 0 0 5rem rgb(255 255 255 / 0.03);
+  animation: aneis 18s linear infinite;
+}
+
+@keyframes aneis {
+  to { transform: rotate(360deg) scale(1.04); }
 }
 
 @media (forced-colors: active) {
@@ -748,18 +845,20 @@ html:has(#tela-perfil:not([hidden])) { scroll-padding-bottom: 7rem; }
 
 .heroi h1 {
   margin-bottom: 0;
-  font-size: clamp(1.875rem, 1.5rem + 2vw, 2.75rem);
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-size: clamp(2rem, 1.5rem + 2.4vw, 3.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
 }
 
-/* Traço amarelo-manga embaixo de "mais pontos", como marca-texto. */
+/* "ganhar mais pontos": sublinhado grosso e meio transparente, que se
+   desenha da esquerda para a direita quando a tela abre. */
 .heroi__marca {
-  text-decoration: underline;
-  text-decoration-color: var(--cor-faixa-destaque);
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.14em;
-  text-decoration-skip-ink: none;
+  background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.28)) 0 88% / 100% 0.3em no-repeat;
+  animation: marca-texto 900ms 250ms var(--curva-suave) both;
+}
+
+@keyframes marca-texto {
+  from { background-size: 0% 0.3em; }
 }
 
 .heroi__sub {
@@ -771,59 +870,199 @@ html:has(#tela-perfil:not([hidden])) { scroll-padding-bottom: 7rem; }
 
 .heroi__topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--espaco-3);
+  gap: var(--espaco-2) var(--espaco-3);
 }
 
-.heroi__arte { flex: none; width: 4.5rem; height: auto; }
+.heroi__arte {
+  flex: none;
+  width: 3.75rem;
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.25));
+  animation: flutuar 4.5s ease-in-out infinite;
+}
 
+@keyframes flutuar {
+  50% { transform: translateY(-6px) rotate(-2deg); }
+}
+
+/* Pílula "ao vivo": pontinho coral que pulsa + Grátis · Sem cadastro · Sem CPF. */
 .heroi__chamada {
   display: inline-flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--espaco-1) var(--espaco-2);
   margin: 0;
-  padding: var(--espaco-1) var(--espaco-3);
+  padding: var(--espaco-1) var(--espaco-3) var(--espaco-1) var(--espaco-2);
   border-radius: var(--raio-pilula);
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   color: var(--cor-sobre-faixa);
   font-size: var(--texto-xs);
   font-weight: var(--peso-forte);
+  white-space: nowrap;
 }
 
-.heroi__chamada > span + span::before { content: "· "; color: var(--cor-faixa-destaque); }
+.heroi__chamada::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 0.125rem;
+  border-radius: 50%;
+  background: var(--cor-pulso);
+  animation: ponto-vivo 1.8s ease-out infinite;
+}
+
+@keyframes ponto-vivo {
+  0% { box-shadow: 0 0 0 0 rgb(255 77 99 / 0.7); }
+  70% { box-shadow: 0 0 0 0.5rem rgb(255 77 99 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(255 77 99 / 0); }
+}
+
+.heroi__chamada > span + span::before { content: "· "; opacity: 0.7; }
 
 @media (min-width: 48rem) {
-  .heroi { padding-bottom: 5.5rem; padding-right: 11rem; }
+  .heroi { padding: var(--espaco-10) 13rem 6rem var(--espaco-10); }
+  .heroi::before { top: 50%; right: 1rem; margin-top: -9rem; width: 14rem; height: 14rem; }
   .heroi__arte {
     position: absolute;
-    right: 0;
+    right: 3rem;
     top: 50%;
-    width: 9.5rem;
-    transform: translateY(-60%);
+    width: 8.5rem;
+    margin-top: -5.5rem;
   }
 }
 
-/* O formulário sobe por cima da faixa. */
+/* O formulário sobe por cima do cartão azul. */
 .pilha--lg > .heroi + * { margin-top: -3.5rem; position: relative; }
 
 .passos {
+  margin-inline: var(--espaco-2);
   border-radius: var(--raio-xl);
   box-shadow: var(--sombra-3);
   padding: var(--espaco-5) var(--espaco-4);
 }
 
-@media (min-width: 30rem) { .passos { padding: var(--espaco-6); } }
+@media (min-width: 30rem) { .passos { padding: var(--espaco-6); margin-inline: var(--espaco-4); } }
 
 .botao__seta { width: 1.25rem; height: 1.25rem; transition: transform var(--transicao-mola); }
-.botao:hover .botao__seta { transform: translateX(3px); }
+.botao:hover .botao__seta { transform: translateX(4px); }
 
-/* Resultado chega com uma subida curta (some com "reduzir movimento"). */
+/* Letreiro: os programas e as lojas que a conta cobre, passando devagar.
+ * A lista aparece uma vez para o leitor de tela; a cópia que fecha o laço é
+ * escondida dele (aria-hidden). Para quando o mouse ou o foco está em cima e
+ * com "reduzir movimento" (aí as pílulas quebram linha, paradas). */
+.letreiro {
+  margin-inline: calc(-1 * var(--espaco-4));
+  padding-block: var(--espaco-1);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+.letreiro__titulo {
+  margin: 0 var(--espaco-4) var(--espaco-2);
+}
+
+.letreiro__trilho {
+  display: flex;
+  width: max-content;
+  animation: letreiro 38s linear infinite;
+}
+
+.letreiro:hover .letreiro__trilho,
+.letreiro:focus-within .letreiro__trilho { animation-play-state: paused; }
+
+.letreiro__lista {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0 var(--espaco-2) 0 0;
+  list-style: none;
+}
+
+.letreiro__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  font-weight: var(--peso-extra);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.letreiro__item::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+}
+
+@keyframes letreiro {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letreiro { mask-image: none; margin-inline: 0; }
+  .letreiro__titulo { margin-inline: 0; }
+  .letreiro__trilho { width: auto; animation: none; }
+  .letreiro__lista { flex-wrap: wrap; padding: 0; }
+  .letreiro__lista[aria-hidden="true"] { display: none; }
+}
+
+/* Movimento -----------------------------------------------------------------
+ * Resultado chega com uma subida curta; cartões e atalhos sobem quando entram
+ * na tela ao rolar (animação ligada à rolagem, sem JavaScript: onde o
+ * navegador não sabe fazer, tudo aparece parado). Some com "reduzir
+ * movimento". */
 @keyframes surgir {
   from { opacity: 0; transform: translateY(0.75rem); }
   to { opacity: 1; transform: none; }
 }
 
-#resultado > .pilha > * { animation: surgir 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-#resultado > .pilha > :nth-child(2) { animation-delay: 60ms; }
-#resultado > .pilha > :nth-child(3) { animation-delay: 120ms; }
-#resultado > .pilha > :nth-child(n + 4) { animation-delay: 180ms; }
+#resultado > .pilha > * { animation: surgir 380ms var(--curva-suave) both; }
+#resultado > .pilha > :nth-child(2) { animation-delay: 70ms; }
+#resultado > .pilha > :nth-child(3) { animation-delay: 140ms; }
+#resultado > .pilha > :nth-child(n + 4) { animation-delay: 210ms; }
+
+/* O valor do melhor jeito "salta" um pouco quando aparece. */
+.card--destaque .card__valor { animation: valor-salta 520ms 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes valor-salta {
+  from { transform: scale(0.86); transform-origin: left bottom; }
+}
+
+/* Cartão de abertura e formulário entram com uma subida ao abrir a página. */
+.heroi, .heroi + .passos { animation: surgir 520ms var(--curva-suave) both; }
+.heroi + .passos { animation-delay: 90ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mais-jeitos__lista > li,
+    main > .pilha--lg > section.card,
+    .lista-oportunidades > li,
+    .lista-produtos > li {
+      animation: subir-ao-rolar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes subir-ao-rolar {
+  from { transform: translateY(1.75rem) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo__marca::before,
+  .heroi::before,
+  .heroi__arte,
+  .heroi__chamada::before,
+  .heroi__marca,
+  .card--destaque .card__valor { animation: none; }
+}

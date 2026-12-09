@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Milhas da Vez</title>
   <meta name="description" content="Descubra onde comprar e com qual cartão para ganhar mais milhas e pontos.">
-  <meta name="theme-color" content="#1f6b3a">
+  <meta name="theme-color" content="#edf0f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0d14" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icones/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Milhas da Vez">
   <!-- A lista de lojas libera o passo 1: já pede junto com o JS (ver js/app.js). -->
   <link rel="preload" href="dados/lojas.json" as="fetch" crossorigin>
+  <link rel="preload" href="/fontes/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/estilo.css">
   <script type="module" src="js/app.js"></script>
@@ -116,10 +118,20 @@
          ou muda (o foco também vai para o título "3"). -->
     <p id="resultado-anuncio" class="visualmente-oculto" role="status"></p>
 
+    <!-- Letreiro: programas e lojas que a conta cobre (os nomes estão em
+         dados/programas.json e dados/lojas.json; testes/letreiro.test.mjs confere). -->
+    <section class="letreiro" aria-labelledby="letreiro-titulo">
+      <p class="letreiro__titulo sobrelinha" id="letreiro-titulo">Programas e lojas na conta</p>
+      <div class="letreiro__trilho">
+        <ul class="letreiro__lista"><li class="letreiro__item">Livelo</li><li class="letreiro__item">Esfera</li><li class="letreiro__item">Smiles</li><li class="letreiro__item">Azul Fidelidade</li><li class="letreiro__item">LATAM Pass</li><li class="letreiro__item">ALL Accor</li><li class="letreiro__item">Magalu</li><li class="letreiro__item">Amazon</li><li class="letreiro__item">Mercado Livre</li><li class="letreiro__item">Casas Bahia</li><li class="letreiro__item">KaBuM!</li><li class="letreiro__item">Netshoes</li><li class="letreiro__item">Carrefour</li><li class="letreiro__item">Booking.com</li></ul>
+        <ul class="letreiro__lista" aria-hidden="true"><li class="letreiro__item">Livelo</li><li class="letreiro__item">Esfera</li><li class="letreiro__item">Smiles</li><li class="letreiro__item">Azul Fidelidade</li><li class="letreiro__item">LATAM Pass</li><li class="letreiro__item">ALL Accor</li><li class="letreiro__item">Magalu</li><li class="letreiro__item">Amazon</li><li class="letreiro__item">Mercado Livre</li><li class="letreiro__item">Casas Bahia</li><li class="letreiro__item">KaBuM!</li><li class="letreiro__item">Netshoes</li><li class="letreiro__item">Carrefour</li><li class="letreiro__item">Booking.com</li></ul>
+      </div>
+    </section>
+
     <!-- Atalhos para as outras telas: quem chega pela primeira vez descobre
          que o site também cobre "onde rende mais", viagens e postos. -->
     <nav class="mais-jeitos pilha--sm" aria-labelledby="mais-jeitos-titulo">
-      <h2 id="mais-jeitos-titulo" class="mais-jeitos__titulo">Mais jeitos de ganhar pontos</h2>
+      <div><p class="sobrelinha">Além da compra</p><h2 id="mais-jeitos-titulo" class="mais-jeitos__titulo">Mais jeitos de ganhar pontos.</h2></div>
       <ul class="mais-jeitos__lista">
         <li><a class="mais-jeitos__link" href="onde-rende-mais/"><span class="mais-jeitos__icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span class="mais-jeitos__nome">Onde rende mais hoje</span><span class="mais-jeitos__texto">As lojas e categorias que dão mais pontos por real, sem digitar nada.</span></a></li>
         <li><a class="mais-jeitos__link" href="viagens/"><span class="mais-jeitos__icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span class="mais-jeitos__nome">Milhas em viagens</span><span class="mais-jeitos__texto">Transferir pontos na hora do bônus, passagem e hotel.</span></a></li>

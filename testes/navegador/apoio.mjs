@@ -50,6 +50,21 @@ export async function fixarRelogio(page, agora = AGORA_DE_TESTE) {
 export async function abrirInicio(page, caminho = '/') {
   await page.goto(caminho);
   await expect(page.locator('#loja')).toBeEnabled();
+  await esperarTelaParada(page);
+}
+
+/**
+ * Espera a fonte carregar e as animações de entrada (finitas, ligadas ao
+ * tempo) terminarem: com a tela ainda se mexendo, o clique e a rolagem até o
+ * campo variam de uma vez para outra.
+ */
+export async function esperarTelaParada(page) {
+  await page.evaluate(() => Promise.all([
+    document.fonts.ready,
+    ...document.getAnimations()
+      .filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity)
+      .map((a) => a.finished.catch(() => {})),
+  ]));
 }
 
 /** Escolhe a loja digitando e usando o teclado (setas + Enter). */

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = new URL('../', import.meta.url);
 
-/** Arquivos fixos do app, além de tudo em js/ e img/icones/. */
+/** Arquivos fixos do app, além de tudo em js/, img/icones/ e fontes/. */
 const FIXOS = ['index.html', 'offline.html', 'manifest.webmanifest', 'css/base.css', 'css/estilo.css', 'css/paginas.css'];
 /** Fora do app: a vitrine de estilo é só para quem desenvolve. */
 const FORA = new Set(['js/vitrine.js']);
@@ -40,7 +40,8 @@ export async function listarArquivosDoApp(site, { cssEmbutido = false } = {}) {
   // Os ícones de 512 px só servem na hora de instalar, e quem baixa é o
   // navegador. Guardar no aparelho custaria ~50 KB na primeira visita.
   const icones = (await listarPasta(site, 'img/icones/')).filter((a) => /\.(png|svg)$/.test(a) && !/-512\.png$/.test(a));
-  return [...fixos, ...js.sort(), ...icones.sort()];
+  const fontes = (await listarPasta(site, 'fontes/')).filter((a) => a.endsWith('.woff2'));
+  return [...fixos, ...js.sort(), ...icones.sort(), ...fontes.sort()];
 }
 
 /** Versão = 12 primeiros caracteres do SHA-256 de (caminho + conteúdo) de cada arquivo. */
