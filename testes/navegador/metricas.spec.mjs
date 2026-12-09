@@ -111,10 +111,14 @@ test.describe('métricas ligadas', () => {
 
   test('oferta vencida vista: conta uma vez quando o histórico aparece na tela', async ({ page }) => {
     const envios = await capturarEnvios(page);
-    // A seção de histórico vem do PR do ciclo de vida das ofertas; aqui ela é posta na página.
+    // A seção de histórico é posta no fim da página, longe da tela. Se os dados
+    // de hoje já tiverem ofertas vencidas, a seção de verdade sai antes, para
+    // não haver duas (e para ela não aparecer já na abertura).
     await page.route('**/ofertas/', async (rota) => {
       const resposta = await rota.fetch();
-      const corpo = (await resposta.text()).replace('</main>',
+      const corpo = (await resposta.text())
+        .replace(/<section[^>]*aria-labelledby="historico-titulo"[^>]*>[\s\S]*?<\/section>/, '')
+        .replace('</main>',
         `${'<p>texto</p>'.repeat(80)}<section aria-labelledby="historico-titulo"><h2 id="historico-titulo">Histórico: ofertas que já acabaram</h2></section></main>`);
       await rota.fulfill({ response: resposta, body: corpo });
     });
