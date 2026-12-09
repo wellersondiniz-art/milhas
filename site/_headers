@@ -25,3 +25,7 @@
 # qualquer origem não expõe nada que já não esteja no site.
 /dados/*
   Access-Control-Allow-Origin: *
+
+# A fonte (Manrope) muda raramente: o navegador guarda por 30 dias.
+/fontes/*
+  Cache-Control: public, max-age=2592000

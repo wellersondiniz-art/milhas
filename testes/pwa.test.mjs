@@ -35,8 +35,8 @@ test('manifesto tem nome, cores, start_url, standalone e ícones 192/512 normais
   assert.equal(m.scope, '/');
   assert.equal(m.display, 'standalone');
   assert.equal(m.lang, 'pt-BR');
-  assert.equal(m.theme_color, '#1f6b3a');
-  assert.equal(m.background_color, '#fbf6ec');
+  assert.equal(m.theme_color, '#edf0f5');
+  assert.equal(m.background_color, '#edf0f5');
   for (const proposito of ['any', 'maskable']) {
     for (const tam of [192, 512]) {
       const icone = m.icons.find((i) => i.purpose === proposito && i.sizes === `${tam}x${tam}`);
