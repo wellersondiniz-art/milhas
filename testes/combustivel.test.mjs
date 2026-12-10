@@ -101,7 +101,8 @@ test('reais com regra por real e bloco de R$ 1,00: R$ 150,60 conta 150 pontos (c
   assert.equal(j.prazo_de_credito.texto, 'Os pontos do programa caem na conta em até 1 dia útil, segundo o regulamento.');
   // Diesel S500 não está na regra "litro" (gasolina e etanol).
   assert.deepEqual(r.outro_combustivel.map((o) => o.regra_id), ['litro', 'app']);
-  assert.match(r.outro_combustivel[0].texto, /não vale para diesel S500\.$/);
+  assert.equal(r.outro_combustivel[0].texto, 'Programa Litro nos postos Rede Litro: a regra de 2 pontos por litro vale só para gasolina comum e etanol comum. Não vale para diesel S500.');
+  assert.equal(r.outro_combustivel[1].texto, 'Programa App nos postos Rede App: a regra de 1 ponto a cada R$ 5,00 vale só para gasolina comum e etanol comum. Não vale para diesel S500.');
 });
 
 test('litros + preço viram reais: 40 L a R$ 6,299 = R$ 251,96', () => {
@@ -447,6 +448,18 @@ test('dados reais: 40 L de gasolina comum a R$ 6,299 nas regras cadastradas', as
   assert.equal(vp.jeitos.find((j) => j.regra_id === 'shell-box-clube-v-power').total_pontos, 80);
   // KMV fica fora do cálculo até alguém confirmar os pontos.
   assert.deepEqual(r.a_confirmar.map((a) => a.regra_id), ['ipiranga-km-de-vantagens']);
+  // Defeito da conferência de 10/12/2026: na Shell com gasolina comum, a frase
+  // "Stix não vale para gasolina comum" parecia dizer que o Stix inteiro ficava de fora.
+  // Quem não vale é a regra do V-Power (aditivados); a comum entra na conta.
+  assert.deepEqual(r.outro_combustivel.map((o) => o.regra_id), ['shell-box-clube-v-power']);
+  const [vpFora] = r.outro_combustivel;
+  assert.match(vpFora.texto, /^Stix.* nos postos Shell: a regra de 2 pontos a cada R\$ 5,00 vale só para gasolina aditivada ou premium, etanol aditivado ou premium e diesel S10 aditivado ou premium\. /);
+  assert.match(vpFora.texto, /Para gasolina comum vale a outra regra do Stix.*, de 1 ponto a cada R\$ 5,00\.$/);
+  assert.doesNotMatch(vpFora.texto, /não vale para gasolina comum/i);
+  // E o contrário: com aditivada, a regra comum cita a do V-Power.
+  const [comumFora] = vp.outro_combustivel.filter((o) => o.rede.id === 'shell');
+  assert.equal(comumFora.regra_id, 'shell-box-clube-comum');
+  assert.match(comumFora.texto, /a regra de 1 ponto a cada R\$ 5,00 vale só para gasolina comum, etanol comum, diesel S10 comum e GNV \(gás natural veicular\)\. Para gasolina aditivada ou premium vale a outra regra do Stix.*, de 2 pontos a cada R\$ 5,00\.$/);
 });
 
 test('cartão que não soma ponto não repete o jeito; se nenhum soma, fica um só', () => {

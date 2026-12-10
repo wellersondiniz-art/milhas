@@ -34,8 +34,7 @@ test('litros + preço: compara as redes, do melhor ao pior', async ({ page }) =>
   await abrir(page);
   await expect(page.getByRole('combobox', { name: 'Em qual rede de postos?' })).toContainText('Rede Beta (RB)');
   await page.getByRole('textbox', { name: 'Quantos litros?' }).fill('40');
-  await page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' }).pressSequentially('5000');
-  await expect(page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' })).toHaveValue('5,000');
+  await page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' }).fill('5,00');
   await page.getByRole('button', { name: 'Ver quanto rende' }).click();
 
   const titulo = page.getByRole('heading', { level: 2, name: '40 litros de gasolina comum' });
@@ -74,7 +73,7 @@ test('em reais, só numa rede, e com combustível que a rede não pontua', async
   await page.getByRole('button', { name: 'Ver quanto rende' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'R$ 100,00 de GNV (gás natural veicular), nos postos Rede Alfa' })).toBeFocused();
   await expect(page.getByText('Nenhum programa de posto vale para este abastecimento')).toBeVisible();
-  await expect(page.getByText('esta regra não vale para GNV (gás natural veicular).', { exact: false })).toBeVisible();
+  await expect(page.getByText('vale só para gasolina comum, gasolina aditivada ou premium e etanol comum. Não vale para GNV (gás natural veicular).', { exact: false })).toBeVisible();
   // Só o cartão: Beta 300 pontos; Alfa 200 pontos.
   await expect(cards(page).nth(0)).toContainText('Abasteça nos postos Rede Alfa e pague com o cartão Cartão Beta Gold.');
 });
@@ -95,11 +94,21 @@ test('erros do formulário e preço do litro que não fica guardado', async ({ p
 
   await page.getByRole('radio', { name: 'Litros' }).check();
   await litros.fill('40');
-  await page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' }).pressSequentially('6299');
+  const preco = page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' });
+  // Sem vírgula, "6299" seria R$ 6.299 o litro: não calcula, avisa e sugere o certo.
+  await preco.pressSequentially('6299');
+  await page.getByRole('button', { name: 'Ver quanto rende' }).click();
+  await expect(preco).toBeFocused();
+  await expect(preco).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#abastecer-preco-erro')).toHaveText(/alto demais.*digite com vírgula: 6,299\.$/);
+  // Com vírgula, do jeito que está na bomba, lê R$ 6,29 (e não R$ 0,629).
+  await preco.fill('6,29');
+  await expect(preco).not.toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', { name: 'Ver quanto rende' }).click();
   await expect(cards(page).first()).toBeVisible();
+  await expect(page.locator('#abastecer-resultado')).toContainText('R$ 251,60'); // 40 L × R$ 6,29
   const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
-  expect(guardado).not.toMatch(/6299|6,299/);
+  expect(guardado).not.toMatch(/6299|6,29/);
 });
 
 test.describe('dados fora do ar', () => {

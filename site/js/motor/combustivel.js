@@ -174,6 +174,34 @@ function textoUnidade(regra) {
   return `${formatarNumero(n)} ${n === 1 ? 'ponto' : 'pontos'} por ${regra.unidade}`;
 }
 
+/** "2 pontos a cada R$ 5,00" ou "2 pontos por litro": o tamanho da regra, para citar numa frase. */
+function textoTaxa(regra) {
+  if (!regra.pontua_a_cada) return textoUnidade(regra);
+  // pontos do bloco = pontos/unidade × bloco (centavos ÷ 100 ou mL ÷ 1000). Só texto.
+  const porBloco = Math.round(regra.pontos_por_unidade * regra.pontua_a_cada * 1000 / (regra.unidade === 'real' ? 100 : 1000)) / 1000;
+  return `${formatarNumero(porBloco)} ${porBloco === 1 ? 'ponto' : 'pontos'} a cada ${textoBloco(regra)}`;
+}
+
+function listaEmFrase(itens) {
+  return itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
+}
+
+/**
+ * Por que a regra não vale para este combustível. Quando o mesmo programa tem
+ * outra regra na mesma rede que vale (ex.: Stix comum × Stix V-Power na Shell),
+ * a frase diz qual é, para não parecer que o programa inteiro ficou de fora.
+ */
+function textoOutroCombustivel(regra, rede, nomeProg, ctx, irmas) {
+  const comb = nomeNoMeioDaFrase(ctx.nomeCombustivel);
+  const base = `${nomeProg} nos postos ${rede.nome}: a regra de ${textoTaxa(regra)}`;
+  if (regra.combustiveis === CONFIRMAR) return `${base} não vale para ${comb}.`;
+  const vale = listaEmFrase(regra.combustiveis.map((c) => nomeNoMeioDaFrase(COMBUSTIVEIS[c] ?? c)));
+  const irma = irmas.find((r) => r.id !== regra.id && r.rede_id === regra.rede_id && r.programa_id === regra.programa_id
+    && regraConfirmada(r) && regraValeHoje(r, ctx.dataHoje) && valeParaCombustivel(r, ctx.combustivel));
+  if (irma) return `${base} vale só para ${vale}. Para ${comb} vale a outra regra do ${nomeProg}, de ${textoTaxa(irma)}.`;
+  return `${base} vale só para ${vale}. Não vale para ${comb}.`;
+}
+
 function textoBloco(regra) {
   const b = BigInt(regra.pontua_a_cada);
   return regra.unidade === 'real' ? formatarCentavos(b) : textoLitros({ n: b, d: 1n });
@@ -459,8 +487,7 @@ export function calcularAbastecimento(perfil, abastecimento, dados, hoje) {
       continue;
     }
     if (!valeParaCombustivel(regra, ctx.combustivel)) {
-      outroCombustivel.push(item(regra, rede,
-        `${nomeProg} nos postos ${rede.nome}: esta regra não vale para ${nomeNoMeioDaFrase(ctx.nomeCombustivel)}.`));
+      outroCombustivel.push(item(regra, rede, textoOutroCombustivel(regra, rede, nomeProg, ctx, dados.regras_postos)));
       continue;
     }
     if (!(regra.unidade === 'real' ? m.reais : m.litros)) {
