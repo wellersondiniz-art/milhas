@@ -46,7 +46,7 @@ for (const tema of ['claro', 'escuro']) {
       await page.goto('/abastecer/');
       await expect(page.getByRole('button', { name: 'Ver quanto rende' })).toBeEnabled();
       await page.getByRole('textbox', { name: 'Quantos litros?' }).fill('40');
-      await page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' }).pressSequentially('5000');
+      await page.getByRole('textbox', { name: 'Preço do litro na bomba (opcional)' }).fill('5,00');
       await page.getByRole('button', { name: 'Ver quanto rende' }).click();
       await expect(page.getByRole('heading', { level: 2, name: '40 litros de gasolina comum' })).toBeFocused();
       await expect(page).toHaveScreenshot(`abastecer-${tema}.png`, { fullPage: true });

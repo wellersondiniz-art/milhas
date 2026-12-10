@@ -9,7 +9,7 @@ import { dadosComCartoesDaPessoa, ehVazio, perfilDeTodos, perfilParaConta } from
 import { aplicarMascara, erroDoValor, VALOR_MAXIMO_CENTAVOS } from './tela/moeda.js';
 import { alerta, montarCarregando } from './tela/resultado.js';
 import { el } from './tela/dom.js';
-import { anuncioDoAbastecimento, lerLitros, mascaraPreco, tituloDoAbastecimento } from './tela/abastecer-textos.js';
+import { anuncioDoAbastecimento, lerLitros, lerPreco, tituloDoAbastecimento } from './tela/abastecer-textos.js';
 import { montarResultadoAbastecer } from './tela/abastecer-resultado.js';
 
 const RAIZ = '../';
@@ -24,6 +24,7 @@ const erroLitros = $('abastecer-litros-erro');
 const campoReais = $('abastecer-reais');
 const erroReais = $('abastecer-reais-erro');
 const campoPreco = $('abastecer-preco');
+const erroPreco = $('abastecer-preco-erro');
 const botao = $('abastecer-ver');
 const passoResultado = $('abastecer-passo-resultado');
 const titulo = $('abastecer-titulo');
@@ -59,8 +60,11 @@ campoReais.addEventListener('input', () => {
   marcarErro(campoReais, erroReais, cortado ? `O valor máximo é ${formatarCentavos(VALOR_MAXIMO_CENTAVOS)}.` : '');
 });
 
+// O preço não tem máscara: a pessoa digita como vê na bomba ("6,29"). O erro
+// aparece ao pedir a conta (não ao sair do campo: o texto novo empurraria o
+// botão para baixo bem na hora do toque) e some assim que ela corrige.
 campoPreco.addEventListener('input', () => {
-  campoPreco.value = mascaraPreco(campoPreco.value).texto;
+  if (erroPreco.textContent && !lerPreco(campoPreco.value).erro) marcarErro(campoPreco, erroPreco, '');
 });
 
 let esperaAnuncio = 0;
@@ -80,25 +84,35 @@ function mostrarErro(tituloAlerta, mensagem, aoTentar) {
 
 /** Lê o formulário. Devolve o abastecimento para o motor, ou null (e marca o erro). */
 function lerFormulario() {
-  const base = {
+  const quanto = lerQuanto();
+  const preco = lerPreco(campoPreco.value);
+  marcarErro(campoPreco, erroPreco, preco.erro);
+  if (!quanto) return null;
+  if (preco.erro) { campoPreco.focus(); return null; }
+  return {
     tipo: 'combustivel',
     combustivel: campoCombustivel.value,
     rede_id: campoRede.value || null,
-    preco_litro_milesimos: mascaraPreco(campoPreco.value).milesimos,
+    preco_litro_milesimos: preco.milesimos,
+    ...quanto,
   };
+}
+
+/** Litros ou reais, conforme a escolha. Devolve { litros_ml } ou { valor_centavos }, ou null (e marca o erro). */
+function lerQuanto() {
   if (medida() === 'litros') {
     marcarErro(campoReais, erroReais, '');
     const { ml, erro } = lerLitros(campoLitros.value);
     marcarErro(campoLitros, erroLitros, erro);
     if (erro) { campoLitros.focus(); return null; }
-    return { ...base, litros_ml: ml };
+    return { litros_ml: ml };
   }
   marcarErro(campoLitros, erroLitros, '');
   const { centavos } = aplicarMascara(campoReais.value);
   const erro = erroDoValor(centavos).replace('a compra', 'o abastecimento');
   marcarErro(campoReais, erroReais, erro);
   if (erro) { campoReais.focus(); return null; }
-  return { ...base, valor_centavos: centavos };
+  return { valor_centavos: centavos };
 }
 
 function calcular() {

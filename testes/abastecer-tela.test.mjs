@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  anuncioDoAbastecimento, fraseDoAbastecimento, lerLitros, mascaraPreco, textosAntesDeAbastecer,
+  anuncioDoAbastecimento, fraseDoAbastecimento, lerLitros, lerPreco, textosAntesDeAbastecer,
   textoValidadeDoAbastecimento, tituloDoAbastecimento,
 } from '../site/js/tela/abastecer-textos.js';
 
@@ -26,14 +26,41 @@ test('lerLitros: vazio, zero, texto e passou do limite dão erro em português',
   assert.equal(lerLitros('99999,001').erro, 'O máximo é 99.999 litros.');
 });
 
-test('mascaraPreco: 3 casas, jeito caixa eletrônico; vazio = não informado', () => {
-  assert.deepEqual(mascaraPreco('6299'), { milesimos: 6299, texto: '6,299' });
-  assert.deepEqual(mascaraPreco('R$ 6,299'), { milesimos: 6299, texto: '6,299' });
-  assert.deepEqual(mascaraPreco('6'), { milesimos: 6, texto: '0,006' });
-  assert.deepEqual(mascaraPreco('123456'), { milesimos: 12345, texto: '12,345' });
-  assert.deepEqual(mascaraPreco(''), { milesimos: null, texto: '' });
-  assert.deepEqual(mascaraPreco('000'), { milesimos: null, texto: '' });
-  assert.deepEqual(mascaraPreco(null), { milesimos: null, texto: '' });
+test('lerPreco: lê como está na bomba, com vírgula ou ponto', () => {
+  // Defeito da conferência de 10/12/2026: "6,29" virava R$ 0,629 (conta 10 vezes menor).
+  assert.deepEqual(lerPreco('6,29'), { milesimos: 6290, erro: '' });
+  assert.deepEqual(lerPreco('6.29'), { milesimos: 6290, erro: '' });
+  assert.deepEqual(lerPreco('6,299'), { milesimos: 6299, erro: '' });
+  assert.deepEqual(lerPreco('R$ 6,299'), { milesimos: 6299, erro: '' });
+  assert.deepEqual(lerPreco(' 5.799 '), { milesimos: 5799, erro: '' });
+  assert.deepEqual(lerPreco('6'), { milesimos: 6000, erro: '' });
+  assert.deepEqual(lerPreco('6,'), { milesimos: 6000, erro: '' });
+  assert.deepEqual(lerPreco('1'), { milesimos: 1000, erro: '' });
+  assert.deepEqual(lerPreco('20'), { milesimos: 20000, erro: '' });
+});
+
+test('lerPreco: vazio ou zero = não informado (é opcional)', () => {
+  for (const t of ['', '   ', null, undefined, '0', '0,000']) assert.deepEqual(lerPreco(t), { milesimos: null, erro: '' });
+});
+
+test('lerPreco: valor implausível não entra na conta e tem aviso claro', () => {
+  const semVirgula = lerPreco('6299');
+  assert.equal(semVirgula.milesimos, null);
+  assert.equal(semVirgula.erro, 'R$ 6.299,000 o litro parece alto demais: o litro costuma custar entre R$ 1,00 e R$ 20,00. Se for R$ 6,299, digite com vírgula: 6,299.');
+  const baixo = lerPreco('0,629');
+  assert.equal(baixo.milesimos, null);
+  assert.equal(baixo.erro, 'R$ 0,629 o litro parece baixo demais: o litro costuma custar entre R$ 1,00 e R$ 20,00. Confira a vírgula.');
+  const alto = lerPreco('62,99');
+  assert.equal(alto.milesimos, null);
+  assert.match(alto.erro, /^R\$ 62,990 o litro parece alto demais: .* Confira a vírgula\.$/);
+  assert.equal(lerPreco('20,001').milesimos, null);
+  assert.equal(lerPreco('0,999').milesimos, null);
+});
+
+test('lerPreco: texto que não é preço', () => {
+  for (const t of ['abc', '6,2999', '1.234,5', '6,29,9', '-6']) {
+    assert.deepEqual(lerPreco(t), { milesimos: null, erro: 'Use só números e vírgula, como na bomba. Por exemplo: 6,29.' }, t);
+  }
 });
 
 const rede = { id: 'shell', nome: 'Shell' };

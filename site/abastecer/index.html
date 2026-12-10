@@ -76,10 +76,11 @@
       <div class="campo">
         <label class="campo__rotulo" for="abastecer-preco">Preço do litro na bomba (opcional)</label>
         <div class="campo__moeda">
-          <input class="campo__entrada" id="abastecer-preco" type="text" inputmode="numeric"
-            autocomplete="off" enterkeyhint="go" placeholder="0,000" aria-describedby="abastecer-preco-ajuda">
+          <input class="campo__entrada" id="abastecer-preco" type="text" inputmode="decimal"
+            autocomplete="off" enterkeyhint="go" placeholder="Ex.: 6,29" aria-describedby="abastecer-preco-ajuda abastecer-preco-erro">
         </div>
-        <span class="campo__ajuda" id="abastecer-preco-ajuda">Com três casas, como na bomba: para R$ 6,299, digite 6299. Serve para converter litros em reais. Não guardamos esse preço.</span>
+        <span class="campo__ajuda" id="abastecer-preco-ajuda">Digite como está na bomba, com vírgula: 6,29 ou 6,299. Serve para converter litros em reais. Não guardamos esse preço.</span>
+        <span class="campo__erro" id="abastecer-preco-erro"></span>
       </div>
 
       <button class="botao botao--bloco" id="abastecer-ver" type="submit" disabled>Ver quanto rende</button>

@@ -3,7 +3,7 @@
 // (calcularAbastecimento). Aqui só se lê o que a pessoa digitou e se escolhem
 // as palavras.
 
-import { LITROS_MAXIMOS_ML, PRECO_MAXIMO_MILESIMOS, formatarLitros, formatarPrecoLitro } from '../motor/index.js';
+import { LITROS_MAXIMOS_ML, formatarLitros, formatarPrecoLitro } from '../motor/index.js';
 
 /**
  * Litros digitados → mililitros (inteiro). Aceita "40", "40,5", "40.5" e até
@@ -20,18 +20,42 @@ export function lerLitros(texto) {
   return { ml, erro: '' };
 }
 
-const DIGITOS_PRECO = String(PRECO_MAXIMO_MILESIMOS).length;
+// Faixa em que um preço de litro (ou m³ de GNV) faz sentido no Brasil. Fora
+// dela, é quase certo erro de digitação (vírgula no lugar errado): avisamos e
+// não calculamos. Em milésimos de real.
+export const PRECO_PLAUSIVEL_MIN = 1_000; // R$ 1,000
+export const PRECO_PLAUSIVEL_MAX = 20_000; // R$ 20,000
 
 /**
- * Máscara do preço do litro, jeito caixa eletrônico com 3 casas (como na bomba):
- * "6" → 0,006; "6299" → 6,299. Devolve { milesimos (inteiro) | null, texto }.
- * Vazio ou só zeros dá null: preço não informado (ele é opcional).
+ * Preço do litro digitado → milésimos de real (inteiro), como na bomba.
+ * Aceita vírgula ou ponto e até 3 casas: "6,29", "6.29", "6,299", "R$ 6,29", "6".
+ * Devolve { milesimos, erro }: milesimos null quando vazio (o preço é opcional)
+ * ou inválido; erro '' quando está tudo certo.
  */
-export function mascaraPreco(texto) {
-  const digitos = String(texto ?? '').replace(/\D/g, '').replace(/^0+/, '').slice(0, DIGITOS_PRECO);
-  if (!digitos) return { milesimos: null, texto: '' };
-  const milesimos = Number(digitos);
-  return { milesimos, texto: formatarPrecoLitro(milesimos).replace(/^R\$ /, '') };
+export function lerPreco(texto) {
+  const limpo = String(texto ?? '').replace(/\s/g, '').replace(/^R\$/i, '');
+  if (!limpo) return { milesimos: null, erro: '' };
+  const m = /^(\d{1,6})(?:[,.](\d{0,3}))?$/.exec(limpo);
+  if (!m) return { milesimos: null, erro: 'Use só números e vírgula, como na bomba. Por exemplo: 6,29.' };
+  const milesimos = Number(m[1]) * 1000 + Number((m[2] ?? '').padEnd(3, '0'));
+  if (milesimos === 0) return { milesimos: null, erro: '' };
+  const faixa = `o litro costuma custar entre R$ ${PRECO_PLAUSIVEL_MIN / 1000},00 e R$ ${PRECO_PLAUSIVEL_MAX / 1000},00`;
+  if (milesimos < PRECO_PLAUSIVEL_MIN) {
+    return { milesimos: null, erro: `${formatarPreco(milesimos)} o litro parece baixo demais: ${faixa}. Confira a vírgula.` };
+  }
+  if (milesimos > PRECO_PLAUSIVEL_MAX) {
+    // Quem digitou "6299" pensando em R$ 6,299 ganha a sugestão pronta.
+    const semVirgula = m[2] === undefined && milesimos / 1000 >= PRECO_PLAUSIVEL_MIN && milesimos / 1000 <= PRECO_PLAUSIVEL_MAX;
+    const dica = semVirgula ? ` Se for ${formatarPrecoLitro(milesimos / 1000)}, digite com vírgula: ${formatarPrecoLitro(milesimos / 1000).replace(/^R\$ /, '')}.` : ' Confira a vírgula.';
+    return { milesimos: null, erro: `${formatarPreco(milesimos)} o litro parece alto demais: ${faixa}.${dica}` };
+  }
+  return { milesimos, erro: '' };
+}
+
+/** R$ com 3 casas, aceitando valores acima do máximo do motor (só para a mensagem de erro). */
+function formatarPreco(milesimos) {
+  const reais = Math.floor(milesimos / 1000).toLocaleString('pt-BR');
+  return `R$ ${reais},${String(milesimos % 1000).padStart(3, '0')}`;
 }
 
 function nomeNoMeio(nome) {
